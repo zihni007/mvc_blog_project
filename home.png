@@ -1,0 +1,37 @@
+<?php
+
+class BaseController {
+
+    protected function view($view, $data = []) {
+    extract($data);
+    require_once BASE_PATH . '/core/CSRF.php';
+    $viewPath = BASE_PATH . '/app/Views/' . $view . '.php';
+    
+    if (file_exists($viewPath)) {
+        require_once $viewPath;
+    } else {
+        die('View not found: ' . $view);
+    }
+}
+
+    protected function redirect($url) {
+        header('Location: /mvc_blog/public' . $url);
+        exit;
+    }
+
+    protected function isLoggedIn() {
+        return isset($_SESSION['user_id']);
+    }
+
+    protected function requireLogin() {
+        if (!$this->isLoggedIn()) {
+            $this->redirect('/login');
+        }
+    }
+
+    protected function requireAdmin() {
+        if (!$this->isLoggedIn() || $_SESSION['user_role'] !== 'admin') {
+            $this->redirect('/');
+        }
+    }
+}
